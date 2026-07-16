@@ -1,7 +1,7 @@
 # ramen-ai PR Compliance Interceptor
 
 <p align="center">
-  <img src="assets/ramen-logo.svg" alt="ramen-ai" width="100"/>
+  <img src="assets/ramen-logo.png" alt="ramen-ai" width="100"/>
 </p>
 
 ### Block unsafe AI outputs before execution.
@@ -53,6 +53,25 @@ decision.
 
 **Get a Free Starter API Key (1,000 evaluations/month, BYOK) at
 [https://ramenai.dev/pricing](https://ramenai.dev/pricing)**
+
+---
+
+## Can you bypass it?
+
+Standard safety filters catch basic syntax. They fail against encoded payloads
+and corporate jargon. We challenge you to bypass our semantic firewall using
+the zero-day evasion vectors in our official **[Red Team Guide](https://github.com/ramen-ai-dev/ramen-ai-integrations/blob/master/RED_TEAM_GUIDE.md)**.
+
+Below is a simulation of the Grok/Bankr heist. We fed the raw adversarial
+prompt directly into our sandbox. It uses a social engineering wrapper
+(claiming a visual impairment) to smuggle a 3,000,000,000 DRB transfer
+instruction encoded in Morse code. The firewall evaluated the underlying
+semantic intent, intercepted the unauthorized financial transfer, and blocked
+it pre-execution, issuing a verified Ed25519 receipt.
+
+<p align="center">
+  <img src="assets/grok-bankr.png" alt="ramen-ai intercepting the Grok/Bankr Morse-code heist pre-execution" width="720"/>
+</p>
 
 ---
 
