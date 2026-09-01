@@ -4,6 +4,7 @@
   <img src="assets/ramen-logo.png" alt="ramen-ai" width="100"/>
 </p>
 
+
 ### Block unsafe AI outputs before execution.
 
 <p align="center">
@@ -18,10 +19,6 @@ cryptographically-receipted comment on the PR.
 ---
 
 <p align="center">
-  <a href="https://github.com/ramen-ai-dev/ramen-ai-integrations/tree/master/plugins/agt-typescript">
-    <img src="https://img.shields.io/badge/Microsoft%20AGT-0078D4?style=flat&logo=microsoft&logoColor=white" alt="Microsoft AGT"/>
-  </a>
-  &nbsp;
   <a href="https://github.com/ramen-ai-dev/ramen-ai-integrations/tree/master/plugins/langchain-python">
     <img src="https://img.shields.io/badge/LangChain-1C3C3C?style=flat&logo=langchain&logoColor=white" alt="LangChain"/>
   </a>
@@ -30,7 +27,31 @@ cryptographically-receipted comment on the PR.
     <img src="https://img.shields.io/badge/PydanticAI-E92063?style=flat&logo=pydantic&logoColor=white" alt="PydanticAI"/>
   </a>
   &nbsp;
+  <a href="https://github.com/ramen-ai-dev/ramen-ai-integrations/tree/master/plugins/mcp-proxy">
+    <img src="https://img.shields.io/badge/MCP-6B21A8?style=flat&logo=anthropic&logoColor=white" alt="MCP"/>
+  </a>
+  &nbsp;
+  <a href="https://github.com/ramen-ai-dev/ramen-ai-integrations/tree/master/plugins/agt-typescript">
+    <img src="https://img.shields.io/badge/Microsoft%20AGT-0078D4?style=flat&logo=microsoft&logoColor=white" alt="Microsoft AGT"/>
+  </a>
+  &nbsp;
   <img src="https://img.shields.io/badge/GitHub%20Actions-2088FF?style=flat&logo=githubactions&logoColor=white" alt="GitHub Actions"/>
+  &nbsp;
+  <a href="https://github.com/ramen-ai-dev/ramen-ai-integrations/tree/master/plugins/cmcp-python">
+    <img src="https://img.shields.io/badge/cMCP-00A67E?style=flat&logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0xMiAyTDIgN2wxMCA1IDEwLTV6TTIgMTdsOCA0VjExbC04LTR6TTE0IDIxbDgtNFYxMWwtOCA0eiIvPjwvc3ZnPg==&logoColor=white" alt="cMCP"/>
+  </a>
+  &nbsp;
+  <a href="https://github.com/ramen-ai-dev/ramen-ai-integrations/tree/master/plugins/mlflow-python">
+    <img src="https://img.shields.io/badge/MLflow-0194E2?style=flat&logo=mlflow&logoColor=white" alt="MLflow"/>
+  </a>
+  &nbsp;
+  <a href="https://github.com/ramen-ai-dev/ramen-ai-integrations/tree/master/plugins/ramen-data-filter">
+    <img src="https://img.shields.io/badge/ramen%20data%20filter-D97706?style=flat&logo=pandas&logoColor=white" alt="ramen data filter"/>
+  </a>
+  &nbsp;
+  <a href="https://github.com/ramen-ai-dev/dsh-ramen-guard">
+    <img src="https://img.shields.io/badge/DeepSeek%20Harness-4D6BFE?style=flat&logo=deepseek&logoColor=white" alt="DeepSeek Harness"/>
+  </a>
   &nbsp;
   <a href="#bring-your-own-key-byok">
     <img src="https://img.shields.io/badge/OpenAI-412991?style=flat&logo=openai&logoColor=white" alt="OpenAI — BYOK"/>
@@ -146,8 +167,9 @@ the `action.yml` default resolving at runtime.
 ## Bring Your Own Key (BYOK)
 
 The Starter and Professional tiers require your own LLM provider key. The
-Action forwards it as the `X-Provider-Key` header. Without it, evaluations
-return `402 Payment Required` on these tiers.
+Action forwards it together with `provider_name` so ramen-ai routes the request
+to the correct provider. Without a provider key, evaluations return
+`402 Payment Required` on these tiers.
 
 ### 1. Add your secrets to GitHub
 
@@ -156,9 +178,9 @@ return `402 Payment Required` on these tiers.
 | Secret name | Value |
 |---|---|
 | `RAMEN_API_KEY` | Your `ramen_ak_...` key from [ramenai.dev/pricing](https://ramenai.dev/pricing) |
-| `OPENAI_API_KEY` | Your OpenAI (or Anthropic) key from your provider portal |
+| `OPENAI_API_KEY` | Your OpenAI key from your provider portal |
 
-### 2. Pass the provider key in your workflow
+### 2. Pass the provider key and identity in your workflow
 
 ```yaml
       - name: ramen-ai PR Compliance Interceptor
@@ -168,10 +190,14 @@ return `402 Payment Required` on these tiers.
           bundle_ids: "ramen__shield_core_it"
           github_token: ${{ secrets.GITHUB_TOKEN }}
           provider_key: ${{ secrets.OPENAI_API_KEY }}
+          provider_name: openai
 ```
 
-**Enterprise tier:** omit `provider_key` — managed keys are provisioned
-server-side.
+Accepted provider names include `openai`, `anthropic`, and `google`. Store the
+matching key in a GitHub secret and never inline it in workflow YAML.
+
+**Enterprise tier:** omit both `provider_key` and `provider_name`; ramen-ai uses
+platform-managed inference.
 
 ---
 
@@ -183,7 +209,8 @@ server-side.
 | `github_token` | **yes** | — | Pass `${{ secrets.GITHUB_TOKEN }}` explicitly. The job must also declare `permissions: contents: read` and `pull-requests: write` at **job level**. |
 | `bundle_ids` | one of | `""` | Comma-separated bundle slugs (e.g. `ramen__shield_core_it`). |
 | `policy_ids` | one of | `""` | Explicit policy UUIDs for raw policy testing. |
-| `provider_key` | Starter/Pro | `""` | BYOK LLM provider key, forwarded as `X-Provider-Key`. |
+| `provider_key` | Starter/Pro | `""` | BYOK LLM provider key, forwarded request-scoped. |
+| `provider_name` | with BYOK | `""` | Provider identity paired with `provider_key` (`openai`, `anthropic`, or `google`). |
 | `base_url` | no | `""` | Override the ramen-ai API base URL. |
 | `file_extensions` | no | `.md,.txt,.py` | Comma-separated extensions whose added text is scanned. |
 | `fail_on_unverified_receipt` | no | `"true"` | When `true`, an unverifiable receipt is treated as a build failure. |
